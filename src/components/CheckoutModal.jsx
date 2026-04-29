@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, CheckCircle } from 'lucide-react'
 import { useCart } from '../context/CartContext'
+import { orderAPI } from '../services/api'
 
 function validate(fields) {
   const errors = {}
@@ -54,28 +55,17 @@ export default function CheckoutModal({ onClose }) {
 
     try {
       // POST the order to the Node.js backend
-      const response = await fetch('http://localhost:3000/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: 1,           // hardcoded for now (TP7 — no auth yet)
-          totalPrice: cartTotal
-        })
+      const response = await orderAPI.create({
+        userId: 1,           // hardcoded for now (TP7 — no auth yet)
+        totalPrice: cartTotal
       })
-
-      if (!response.ok) {
-        const data = await response.json()
-        setApiError(data.error || 'Erreur lors de la commande.')
-        setLoading(false)
-        return
-      }
 
       setSuccess(true)
       clearCart()
       setTimeout(onClose, 3000)
 
     } catch (err) {
-      setApiError('Impossible de contacter le serveur. Vérifiez que le backend tourne sur le port 3000.')
+      setApiError(err.message || 'Impossible de contacter le serveur. Vérifiez que le backend est accessible.')
       setLoading(false)
     }
   }
